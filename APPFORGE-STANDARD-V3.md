@@ -53,7 +53,7 @@ Applicabilité : toutes les applications actuelles et futures de RMLala. Ce docu
 - Cette sauvegarde manuelle n'est pas la synchronisation automatique AppForge Cloud.
 
 ## 7. CI, gouvernance et preuve
-- Une branche par évolution ; aucune modification directe de `main`. Toute modification passe par PR et CI.
+- Une branche par évolution ; aucune modification directe de `main`. Toute modification passe par Pull Request (PR) et CI.
 - Une PR technique conforme peut être fusionnée selon l'autorisation générale ; toute évolution fonctionnelle majeure, changement de données ou déploiement production ambigu exige validation explicite.
 - Vérifier les tests réellement exécutés, les résultats CI et les artefacts. Ne jamais assimiler audit statique, compilation ou smoke test à une validation fonctionnelle.
 - Classer chaque exigence : **Prévue / Développée / Testée / Validée en production**. Une fonctionnalité n'est « validée » qu'avec une preuve reproductible.

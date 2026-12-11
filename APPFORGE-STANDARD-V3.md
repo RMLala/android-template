@@ -1,51 +1,72 @@
-# AppForge Studio — Standard transversal V3.0
+# AppForge Studio — Standard transversal V3.1
 
-Applicabilité : toutes les applications actuelles et futures de RMLala. Ce document définit des exigences, pas des fonctionnalités déjà implémentées.
+Applicabilité : toutes les applications actuelles et futures de RMLala. Ce document définit des exigences ; il ne constitue pas une preuve d'implémentation. Chaque exigence doit être classée : prévue, développée, testée, validée en production.
 
-## UX et identité
-- Interface Premium/Pro responsive, FR/MG, thèmes, navigation lisible, formulaires/recherche/tri/filtres fonctionnels.
-- Page À propos & Support : signature AppForge Studio, logo officiel, Made in Madagascar, support lalainaadclick@gmail.com, nom/version actuelle/édition/date, état réel de licence/cloud/sauvegarde, guide/FAQ, signalement diagnostic avec consentement, confidentialité/CGU/mentions légales, vérification des mises à jour.
-- Ne PAS afficher l'historique des versions dans À propos (notamment WorshipFlow).
-- Corriger les logos pixelisés au démarrage, générer icônes adaptatives et assets multi-densités.
+## 1. Identité et expérience utilisateur
+- Interface Premium/Pro responsive, FR/MG, thèmes clair/sombre, navigation lisible, formulaires, recherche, tri et filtres fonctionnels.
+- Bibliothèque unique d'icônes d'interface : Lucide. L'icône de lancement Android doit être une identité originale, premium, adaptative et distincte des icônes d'interface.
+- Page « À propos & Support » : signature AppForge Studio, logo, Made in Madagascar, support lalainaadclick@gmail.com, nom/version/édition/date, état réel de licence/Cloud/sauvegarde, guide/FAQ, diagnostics avec consentement, confidentialité/CGU/mentions légales et vérification des mises à jour.
+- Ne pas afficher d'historique des versions dans À propos.
+- PIN à 4 chiffres et biométrie prioritaire lorsqu'elle est disponible ; PIN de secours. Verrouillage facultatif au premier lancement si l'application le prévoit. Aucun secret en clair.
 
-## Données et sécurité
-- Offline-first, Cloudflare Workers + D1 pour licences et synchronisation multi-appareils avec gestion des conflits, quotas, révocation, reprise réseau.
-- Sauvegarde/restauration Google Drive SANS API OAuth : partage natif Android vers Drive, restauration via sélecteur de fichier, import/export local sur HTML/Windows. Chiffrement facultatif des exports, intégrité et confirmation avant restauration. Drive n'est PAS la synchronisation automatique.
-- PIN obligatoire et biométrie prioritaire lorsqu'elle est disponible, PIN en secours. Jamais de PIN ou secret en clair.
-- Licences : essai 3 jours non renouvelable abusivement, mensuelle, annuelle, à vie, propriétaire ; activation appareils, MVola manuel et vérification en ligne/hors ligne adaptée.
+## 2. Plateformes et livraison
+- Livrables standards après validation : **HTML autonome + APK Android Release signé API 29**.
+- Le projet source complet doit être conservé et déposé systématiquement dans Dropbox sous `/APPFORGE STUDIO/<Nom de l'application>/`.
+- Les sauvegardes de l'infrastructure AppForge sont déposées sous `/APPFORGE STUDIO/AppForge Infrastructure/`, sans secrets.
+- Ne pas proposer ni générer de PWA. Ne pas générer automatiquement EXE, APK Debug ou API 23 sauf demande distincte explicite.
+- Conserver une version cohérente, un versionCode Android croissant et les preuves de tests. Limiter les artefacts GitHub aux deux dernières compilations réussies lorsque la configuration le permet.
 
-## Activation Cloud automatique par licence — sans compte client
-- Après validation du paiement MVola et activation de la licence, le Cloudflare Worker vérifie côté serveur la licence, les droits Cloud et l'appareil autorisé. Le client n'a **aucun compte Cloud à créer, aucune organisation à choisir et aucun mot de passe Cloud à saisir**.
-- Le Worker émet un jeton Cloud à durée de vie limitée, lié à la licence et à l'appareil autorisé, avec périmètre minimal. L'application active automatiquement la synchronisation Cloudflare D1 dès que les conditions de licence et de connectivité sont remplies.
-- Le renouvellement des jetons exige une nouvelle vérification côté serveur : licence valide, appareils autorisés, quotas, expiration et révocation. Les jetons expirés ou révoqués ne doivent plus permettre l'accès aux données Cloud.
-- Les jetons et identifiants sensibles ne doivent jamais être intégrés au HTML, aux APK, aux URL, aux journaux ou aux sauvegardes. Sur Android, utiliser un stockage sécurisé lié à l'appareil ; sur HTML/desktop, appliquer une stratégie adaptée aux limites de sécurité de la plateforme. Les clés de signature restent uniquement côté serveur.
-- La synchronisation reste **Offline-First** : les opérations locales autorisées sont conservées hors connexion, puis synchronisées après retour du réseau et réauthentification si nécessaire. Prévoir le traitement des conflits, les quotas et la séparation des données entre licences.
-- Pour **toutes** les applications avec licence AppForge, vérifier `POST /v1/status` au lancement, au retour au premier plan et après reconnexion réseau avant d’autoriser les fonctions sous licence ou une synchronisation distante. Ne pas se contenter d’un cache de statut d’une journée.
-- Si le Worker confirme une révocation, expiration ou désactivation, effacer les jetons/licence actifs de l’installation et bloquer les fonctions payantes dès ce contrôle. Préserver les données métier locales pour export/restauration; ne jamais les supprimer à cause d’une révocation ou d’une erreur Cloud.
-- Si le réseau ou le Worker est indisponible, conserver les données locales et appliquer la politique offline-first de la preuve locale; ne pas afficher un statut serveur confirmé et reprendre la vérification dès la reconnexion. Un appareil hors ligne ne peut recevoir une révocation avant son prochain contact serveur.
-- Les écrans clients ne doivent pas demander d'adresse e-mail, de mot de passe ou d'identifiant d'organisation **pour accéder à AppForge Cloud**. Une authentification métier distincte n'est autorisée que si l'application en a réellement besoin et si elle est clairement séparée de l'accès Cloud.
-- Dans AppForge Business Manager, le propriétaire administre les licences, appareils, quotas, autorisations Cloud et révocations. AppForge Studio reste indépendant et n’est pas une passerelle. Les applications clientes reflètent les statuts réels sans simuler une activation. Les statuts présentés au client doivent refléter les droits et la connexion réels, sans simuler une activation.
-- Tests obligatoires avant validation fonctionnelle : activation après paiement validé, absence de compte Cloud, délivrance/expiration/renouvellement du jeton, appareil non autorisé, révocation, isolation des données, usage hors ligne, reprise réseau et synchronisation. Un audit statique V3 ne certifie pas ces parcours.
+## 3. Licences et période d'essai
+- Durée standard de l'essai : **7 jours réels (168 heures)** à compter de la première activation de l'essai pour le couple produit/installation.
+- Essai unique et non renouvelable abusivement. La date de début et d'expiration est enregistrée côté serveur ; l'horloge du terminal ne fait pas autorité.
+- Le changement de configuration à 168 heures ne prolonge pas rétroactivement les essais déjà enregistrés : leur date d'expiration existante reste inchangée, sauf campagne de prolongation explicitement autorisée.
+- Plans possibles selon le produit : mensuel, annuel, à vie et propriétaire. Le type de licence et les droits réels sont décidés et vérifiés côté serveur.
+- L'activation appareil, le nombre d'utilisateurs métier et le nombre d'appareils sont trois notions distinctes.
+- Aucun secret de signature, token permanent ou clé privée dans le code client, les APK, HTML, URL ou journaux.
 
-**Parcours cible : licence activée → jeton Cloud lié à la licence et à l'appareil → Cloud disponible automatiquement, sans compte Cloud client.**
+## 4. AppForge Cloud — service central
+- Worker central de référence : `https://appforge-license-api.lalainaadclick.workers.dev`.
+- Parcours : licence/essai validé → contrôle serveur → jeton Cloud court et limité → synchronisation automatique si les droits sont actifs.
+- Aucun compte, mot de passe ou organisation Cloud AppForge à créer par l'utilisateur final. L'authentification métier de l'application, si nécessaire, reste distincte.
+- Le Worker vérifie statut, expiration, paiement confirmé, appareil autorisé, quotas et révocation. Renouvellement des jetons après nouveau contrôle serveur.
+- Les applications conservent leurs données métier localement et restent Offline-First. Une indisponibilité réseau ne doit ni effacer les données locales ni prétendre qu'un statut serveur a été confirmé.
+- Isoler les données par produit, licence/espace de travail et ressource. Gérer conflits, quotas, reprise réseau et révocation.
+- D1 sert aux licences, droits, métadonnées et snapshots structurés. R2 est utilisé uniquement par les applications qui gèrent des fichiers binaires ; ne pas activer R2 inutilement.
+- Pour R2 : métadonnées D1 + objets privés R2, contrôles d'accès serveur, quotas, taille maximale, intégrité SHA-256, révisions, suppression cohérente et restauration. La restauration complète doit proposer « Restaurer depuis le Cloud » et fusionner sans écraser silencieusement les données locales.
 
-## URL du Worker central — référence de configuration
-- Worker central actuellement retenu : `https://appforge-license-api.lalainaadclick.workers.dev`.
-- Ancien déploiement à ne plus configurer dans les nouvelles applications : `https://appforge-license-api.appforge-licences-mg.workers.dev`.
-- Conserver les contrats officiels du SDK, notamment `GET/PUT /v1/cloud/snapshot` et `POST /v1/status`. Ne pas changer le sous-domaine global du compte Cloudflare, les secrets, ni la base D1 lors d'une correction d'URL.
-- **Dernier contrôle de disponibilité (22/11/2026) :** un premier déploiement a échoué car le secret `CLOUDFLARE_API_TOKEN` était absent et l'identifiant de compte non renseigné. Après configuration, le déploiement du Worker a réussi, la migration distante `0008_cloud_files_r2.sql` a été appliquée, `/health` et `/v1/config` ont répondu avec le schéma attendu (clé publique P-256 et protocole `appforge-license-v1`), et `GET /v1/cloud/snapshot` sans jeton a renvoyé le `401` attendu. **Ce smoke test ne valide pas encore** l'activation d'une licence réelle, `POST /v1/status`, l'émission/renouvellement du jeton Cloud ni un `GET/PUT` authentifié du snapshot ou une synchronisation multi-appareils. Ne pas déclarer le parcours licence/Cloud entièrement certifié avant ces tests.
-- Corriger les références dans les applications via des branches/PR, sans modification directe de `main`.
+## 5. Multi-utilisateur métier — exigence V1
+- Le multi-utilisateur s'applique obligatoirement aux applications collaboratives ou multi-postes. Pour une application strictement personnelle (ex. coffre-fort personnel), il reste désactivé par défaut et ne doit pas être ajouté artificiellement.
+- Chaque personne dispose de son propre compte métier et de sa propre session ; ne pas partager un compte administrateur entre plusieurs personnes.
+- Chaque espace de travail/organisation possède un propriétaire ou administrateur principal. Les utilisateurs sont rattachés explicitement à un espace et ne peuvent accéder aux données d'un autre espace.
+- Authentification individuelle, invitations contrôlées, activation/désactivation, réinitialisation sécurisée, expiration/révocation de session et déconnexion de tous les appareils.
+- RBAC avec rôles prédéfinis et permissions granulaires par module/action : consulter, créer, modifier, supprimer, exporter, valider et administrer les utilisateurs.
+- Rôles de départ configurables : Administrateur, Gestionnaire, Finances, Secrétaire, Responsable opérationnel/événement, Lecture seule. Les permissions effectives doivent être documentées par application.
+- Vérifier les permissions côté serveur pour chaque opération sensible. Masquer un bouton dans l'interface ne constitue jamais un contrôle d'accès.
+- Journal d'audit : acteur, espace, action, objet, date/heure, résultat ; ne jamais journaliser les mots de passe, tokens ou données sensibles.
+- Prévoir protection contre force brute, stockage sécurisé des mots de passe (hachage moderne avec sel), limitation de session, révocation et procédure de récupération.
+- Ne pas confondre : compte métier, licence AppForge, activation d'appareil et entitlement Cloud. Une licence peut autoriser plusieurs utilisateurs selon le plan, mais la règle doit être explicite et vérifiée côté serveur.
+- Toute implémentation multi-utilisateur exige des tests d'isolation inter-espaces, permissions autorisées/refusées, sessions révoquées, invitation, récupération, audit et accès hors ligne.
 
-## CI et livraison
-- Une branche par travail, jamais directement main, PR et tests obligatoires ; fusion des PR techniques conformes préautorisée, demander autorisation pour changements fonctionnels majeurs.
-- Avant CHAQUE Push de livraison et chaque livraison, redemander par cases à cocher : HTML autonome, EXE Windows portable, EXE installable optionnel, APK Debug, APK Release signé API23, APK Release signé API29, Cloud/sauvegarde/licences. Ne pas générer automatiquement tous les formats.
-- Ne pas produire de PWA. Signature via secrets GitHub et clé commune. versionName identique Debug/Release, versionCode adapté.
-- Finalisé seulement après tests, preuves, artefacts et validation utilisateur. Visibilité public/privé uniquement après accord.
+## 6. Sauvegarde et restauration utilisateur
+- Google Drive sans OAuth intégré : partage Android natif vers Drive et restauration via sélecteur de fichier. Sur HTML/desktop, import/export local.
+- Chiffrement facultatif des exports, vérification d'intégrité et confirmation avant restauration.
+- Cette sauvegarde manuelle n'est pas la synchronisation automatique AppForge Cloud.
 
-## Audit
-- Inventorier tous les dépôts RMLala et les nouveaux dépôts, distinguer prévu/développé/testé/validé ; signaler les écarts sans inventer de preuves.
-- Audit sur chaque évolution, rapport hebdomadaire, mise à jour du suivi global et trois prochaines actions par application.
-- Une CI de conformité ne doit pas prétendre valider biométrie, partage Drive, licence ou synchronisation sans tests d'intégration pertinents.
+## 7. CI, gouvernance et preuve
+- Une branche par évolution ; aucune modification directe de `main`. Toute modification passe par PR et CI.
+- Une PR technique conforme peut être fusionnée selon l'autorisation générale ; toute évolution fonctionnelle majeure, changement de données ou déploiement production ambigu exige validation explicite.
+- Vérifier les tests réellement exécutés, les résultats CI et les artefacts. Ne jamais assimiler audit statique, compilation ou smoke test à une validation fonctionnelle.
+- Classer chaque exigence : **Prévue / Développée / Testée / Validée en production**. Une fonctionnalité n'est « validée » qu'avec une preuve reproductible.
+- Auditer tous les dépôts RMLala, signaler les écarts sans supposer que la conformité d'un dépôt vaut pour les autres.
+- Les secrets Cloudflare/GitHub restent dans les gestionnaires de secrets ; aucune sauvegarde Dropbox ne doit les contenir.
 
-## Gouvernance des Pull Requests
-Toute modification passe par une Pull Request (PR) avec contrôles CI vérifiés avant fusion. Une PR technique conforme peut être fusionnée selon l'autorisation générale ; une modification fonctionnelle majeure exige une nouvelle validation.
+## 8. Contrôles obligatoires avant certification
+- Licence : essai 168 h, non-renouvellement, expiration, licence payée, appareil autorisé/non autorisé, révocation.
+- Cloud : absence de compte Cloud client, émission/expiration/renouvellement du jeton, quotas, isolation, conflit, mode hors ligne et reprise réseau.
+- R2 si utilisé : upload, téléchargement, intégrité, quotas, suppression, restauration et isolation.
+- Multi-utilisateur si activé : authentification, rôles, permissions côté serveur, cloisonnement, révocation et journal d'audit.
+- Livraison : HTML autonome, APK API29 Release signé, lancement et tests de non-régression métier.
+- Les tests de production nécessitent une preuve de déploiement et des appels authentifiés ; une CI seule ne valide pas la configuration réelle Cloudflare.
+
+## Historique de cette révision
+- V3.1 : essai standard porté à 7 jours (168 h) ; formalisation du multi-utilisateur métier et RBAC ; standard de livraison HTML + API29 Release ; source complète Dropbox ; clarification des périmètres licence, appareil, utilisateur et Cloud.

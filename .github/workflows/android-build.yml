@@ -43,11 +43,13 @@ jobs:
       - name: Build Debug API23 and API29
         run: gradle --no-daemon :app:assembleApi23Debug :app:assembleApi29Debug
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: android-debug-api23
           path: app/build/outputs/apk/api23/debug/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: android-debug-api29
           path: app/build/outputs/apk/api29/debug/*.apk

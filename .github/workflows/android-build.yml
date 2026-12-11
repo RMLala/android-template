@@ -3,8 +3,26 @@ name: Android build API23/API29
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - '*.gradle.kts'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - '.github/workflows/android-build.yml'
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - '*.gradle.kts'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
